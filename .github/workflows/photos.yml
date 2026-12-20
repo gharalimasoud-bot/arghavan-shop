@@ -1,0 +1,27 @@
+name: Import demo photos
+on:
+  push:
+    paths:
+      - '.github/workflows/photos.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate JPEG files
+        run: |
+          mkdir -p assets
+          for id in 4998817 6739062 40471895 7670108 8534321 6246497 7663038 8534284; do
+            curl --fail --location --retry 3 --max-time 60 "https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=1200" -o "assets/$id.jpg"
+            file --mime-type "assets/$id.jpg" | grep 'image/jpeg'
+          done
+      - name: Commit local photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || git commit -m "Store demo photography locally"
+          git push
