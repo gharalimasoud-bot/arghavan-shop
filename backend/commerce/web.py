@@ -66,4 +66,4 @@ def submit(request):
         award_demo(o)
         order_notice(o)
     request.session["basket"]={}
-    return render(request,"commerce/result.html",{"message":f"سفارش آزمایشی {o.pk} ثبت شد."})
+    return redirect("demo-payment",pk=o.pk)
