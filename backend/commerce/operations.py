@@ -1,3 +1,4 @@
+from .audit import record
 from django import forms
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import PermissionDenied
@@ -47,7 +48,9 @@ def edit(request,section,pk=None):
                 form.add_error("ends","زمان پایان باید بعد از شروع باشد.")
             else:
                 try:
-                    with transaction.atomic(): form.save()
+                    with transaction.atomic():
+                        saved=form.save()
+                        record(request.user,saved,created=pk is None,fields=form.changed_data)
                     return redirect("office-operations",section=section)
                 except IntegrityError: form.add_error(None,"اطلاعات تکراری یا ناسازگار است.")
         return render(request,"commerce/operation_edit.html",{"form":form,"title":title,"section":section})
