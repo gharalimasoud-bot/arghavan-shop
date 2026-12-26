@@ -1,0 +1,1 @@
+{% extends "commerce/base.html" %}{% block content %}<h1>ورود</h1><form method="post">{% csrf_token %}{{form.as_p}}<input type="hidden" name="next" value="{{next}}"><button>ورود</button></form>{% endblock %}
