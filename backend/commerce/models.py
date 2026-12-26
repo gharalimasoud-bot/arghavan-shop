@@ -78,3 +78,19 @@ class ProductWatch(models.Model):
     last_stock=models.PositiveIntegerField()
     class Meta:
         constraints=[models.UniqueConstraint(fields=["user","variant"],name="unique_product_watch")]
+
+class DemoShipment(models.Model):
+    order=models.OneToOneField(Order,on_delete=models.PROTECT,related_name="shipment")
+    recipient=models.CharField(max_length=120)
+    phone=models.CharField(max_length=20)
+    province=models.CharField(max_length=80)
+    city=models.CharField(max_length=80)
+    address=models.TextField(max_length=500)
+    postal_code=models.CharField(max_length=10)
+    fee=models.PositiveBigIntegerField(default=0)
+    tracking=models.CharField(max_length=100,blank=True)
+class DemoPayment(models.Model):
+    order=models.OneToOneField(Order,on_delete=models.PROTECT,related_name="payment")
+    reference=models.UUIDField(unique=True,editable=False)
+    amount=models.PositiveBigIntegerField()
+    created=models.DateTimeField(auto_now_add=True)
