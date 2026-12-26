@@ -44,7 +44,12 @@ def basket(request):
     return render(request,"commerce/cart.html",{"checkout_key":request.session["checkout_key"],"rows":rows,"total":sum(r[2] for r in rows)})
 @require_POST
 def add(request):
-    v=get_object_or_404(Variant,pk=request.POST.get("variant"),product__active=True)
+    try:
+        variant_id=int(request.POST.get("variant",""))
+        if not 1<=variant_id<=9223372036854775807: raise ValueError
+    except (ValueError,TypeError):
+        return render(request,"commerce/result.html",{"message":"شناسه کالا نامعتبر است."},status=400)
+    v=get_object_or_404(Variant,pk=variant_id,product__active=True)
     b=request.session.get("basket",{})
     k=str(v.pk)
     if b.get(k,0)<min(v.stock,100): b[k]=b.get(k,0)+1
@@ -57,6 +62,7 @@ def remove(request):
     b=request.session.get("basket",{})
     b.pop(request.POST.get("variant"),None)
     request.session["basket"]=b
+    request.session["checkout_key"]=str(uuid4())
     touch(request)
     return redirect("/cart/")
 @require_POST
