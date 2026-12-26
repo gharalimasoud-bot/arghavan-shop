@@ -1,4 +1,6 @@
 import json
+from uuid import UUID
+from .idempotency import claim
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET,require_POST
 from django.db import transaction
@@ -25,9 +27,14 @@ def checkout(request):
             counts[i]=counts.get(i,0)+q
             if counts[i]>100: raise ValueError()
         code=data.get("code","").strip().upper()
+        raw=request.headers.get("Idempotency-Key")
+        key=UUID(raw) if raw else None
     except (ValueError,TypeError,KeyError,AttributeError):
         return JsonResponse({"error":"invalid cart"},status=400)
     with transaction.atomic():
+        token,conflict=claim(request.user,key,counts,code)
+        if conflict: return JsonResponse({"error":"idempotency conflict"},status=409)
+        if token and token.order_id: return JsonResponse({"id":token.order_id,"total":token.order.total,"status":"demo"},status=200)
         variants={v.pk:v for v in Variant.objects.select_for_update().filter(pk__in=counts,product__active=True).order_by("pk")}
         if any(i not in variants or variants[i].stock<q for i,q in counts.items()):
             return JsonResponse({"error":"stock unavailable"},status=409)
@@ -42,4 +49,7 @@ def checkout(request):
             v.save(update_fields=["stock"])
         award_demo(order)
         order_notice(order)
+        if token:
+            token.order=order
+            token.save(update_fields=["order"])
     return JsonResponse({"id":order.pk,"total":order.total,"status":"demo"},status=201)
