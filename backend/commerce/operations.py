@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.shortcuts import render,redirect,get_object_or_404
 from .models import Product,Variant,Order,Campaign,Expense,DemoShipment
 CONFIG={
- "products":(Product,["name","slug","category","description","active"],["name","category","active"],["name","category"],"محصولات"),
+ "products":(Product,["name","slug","category","description","seo_title","seo_description","size_guide","material","care","instagram_caption","active"],["name","category","active"],["name","category"],"محصولات"),
  "inventory":(Variant,["product","sku","color","size","price","cost","stock"],["sku","product","color","size","price","stock"],["sku","product__name"],"انبار"),
  "orders":(Order,[],["id","created","status","total"],[],"سفارش‌ها"),
  "campaigns":(Campaign,["code","percent","fixed","category","product","minimum","usage_limit","once_per_customer","first_order","starts","ends","active"],["code","percent","fixed","starts","ends","active"],["code","category"],"کمپین‌ها"),
