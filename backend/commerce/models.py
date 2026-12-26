@@ -27,8 +27,12 @@ class Variant(models.Model):
         constraints=[models.UniqueConstraint(fields=["product","color","size"],name="unique_product_variant")]
     def __str__(self): return self.sku
 class Campaign(models.Model):
-    code=models.CharField(max_length=50,unique=True,blank=True)
+    code=models.CharField(max_length=50,blank=True)
     percent=models.PositiveSmallIntegerField(validators=[MinValueValidator(1),MaxValueValidator(90)])
+    label=models.CharField(max_length=120,blank=True,default="")
+    owner=models.ForeignKey(settings.AUTH_USER_MODEL,null=True,blank=True,on_delete=models.PROTECT)
+    minimum_units=models.PositiveIntegerField(default=1)
+    second_item=models.BooleanField(default=False)
     starts=models.DateTimeField()
     ends=models.DateTimeField()
     active=models.BooleanField(default=True)
@@ -39,6 +43,8 @@ class Campaign(models.Model):
     usage_limit=models.PositiveIntegerField(default=0)
     once_per_customer=models.BooleanField(default=False)
     first_order=models.BooleanField(default=False)
+    class Meta:
+        constraints=[models.UniqueConstraint(models.functions.Lower("code"),condition=~models.Q(code=""),name="unique_nonempty_campaign_code")]
 class Order(models.Model):
     customer=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     created=models.DateTimeField(auto_now_add=True)
