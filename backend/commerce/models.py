@@ -63,3 +63,18 @@ class DemoCredit(models.Model):
     reason=models.CharField(max_length=200)
     order=models.OneToOneField(Order,null=True,blank=True,on_delete=models.PROTECT)
     created=models.DateTimeField(auto_now_add=True)
+
+class Notice(models.Model):
+    user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    key=models.CharField(max_length=180,unique=True)
+    title=models.CharField(max_length=180)
+    body=models.TextField()
+    created=models.DateTimeField(auto_now_add=True)
+    read=models.BooleanField(default=False)
+class ProductWatch(models.Model):
+    user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    variant=models.ForeignKey(Variant,on_delete=models.CASCADE)
+    last_price=models.PositiveBigIntegerField()
+    last_stock=models.PositiveIntegerField()
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["user","variant"],name="unique_product_watch")]
