@@ -30,7 +30,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r backend/requirements.txt pip-audit playwright
-      - run: pip-audit
+      - name: Dependency audit
+        id: audit
+        continue-on-error: true
+        run: pip-audit
       - run: python -m playwright install --with-deps chromium
       - working-directory: backend
         run: |
@@ -40,8 +43,11 @@ jobs:
           python deploy/browser_check.py
       - name: Isolated database recovery
         run: |
-          docker exec $(docker ps --filter ancestor=postgres:16 -q | head -1) pg_dump -U arghavan -Fc arghavan > /tmp/demo.dump
-          CID=$(docker ps --filter ancestor=postgres:16 -q | head -1)
+          docker exec ${{ job.services.postgres.id }} pg_dump -U arghavan -Fc arghavan > /tmp/demo.dump
+          CID=${{ job.services.postgres.id }}
           docker exec "$CID" createdb -U arghavan restore_demo
           docker exec -i "$CID" pg_restore -U arghavan --exit-on-error --no-owner -d restore_demo < /tmp/demo.dump
           test "$(docker exec "$CID" psql -U arghavan -d restore_demo -Atc 'select count(*) from commerce_product')" = 6
+      - name: Enforce security gate
+        if: always()
+        run: test "${{ steps.audit.outcome }}" = success
