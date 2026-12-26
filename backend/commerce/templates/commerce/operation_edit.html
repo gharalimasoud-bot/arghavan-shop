@@ -1,0 +1,1 @@
+{% extends "commerce/office_base.html" %}{% block content %}<h1>{{title}} — ثبت و ویرایش</h1><section class="panel"><form method="post">{% csrf_token %}{{form.as_p}}<button>ذخیره</button></form><a href="{% url 'office-operations' section %}">بازگشت</a></section>{% endblock %}
