@@ -1,6 +1,7 @@
 import json
 from uuid import UUID,uuid4
 from .idempotency import claim
+from .retention import touch
 from django.urls import reverse
 from django.conf import settings
 from .seo import canonical
@@ -48,6 +49,7 @@ def add(request):
     k=str(v.pk)
     if b.get(k,0)<min(v.stock,100): b[k]=b.get(k,0)+1
     request.session["basket"]=b
+    touch(request)
     request.session["checkout_key"]=str(uuid4())
     return redirect("/cart/")
 @require_POST
@@ -55,6 +57,7 @@ def remove(request):
     b=request.session.get("basket",{})
     b.pop(request.POST.get("variant"),None)
     request.session["basket"]=b
+    touch(request)
     return redirect("/cart/")
 @require_POST
 @login_required(login_url="/login/")
@@ -88,5 +91,6 @@ def submit(request):
         token.order=o
         token.save(update_fields=["order"])
     request.session["basket"]={}
+    touch(request)
     request.session.pop("checkout_key",None)
     return redirect("demo-payment",pk=o.pk)
