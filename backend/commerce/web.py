@@ -1,3 +1,7 @@
+import json
+from django.urls import reverse
+from django.conf import settings
+from .seo import canonical
 from django.shortcuts import render,get_object_or_404,redirect
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
@@ -7,9 +11,18 @@ from .club import award_demo
 from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
 def storefront(request):
-    return render(request,"commerce/shop.html",{"products":Product.objects.filter(active=True).prefetch_related("variants")})
+    return render(request,"commerce/shop.html",{"products":Product.objects.filter(active=True).prefetch_related("variants"),"canonical_url":canonical(request,"/"),"indexable":True})
 def product(request,pk):
-    return render(request,"commerce/product.html",{"product":get_object_or_404(Product,pk=pk,active=True)})
+    p=get_object_or_404(Product,pk=pk,active=True)
+    return redirect("product-slug",slug=p.slug,permanent=True)
+def product_slug(request,slug):
+    p=get_object_or_404(Product,slug=slug,active=True)
+    url=canonical(request,reverse("product-slug",kwargs={"slug":p.slug}))
+    data={"@context":"https://schema.org","@type":"Product","name":p.name,"description":p.description,"url":url,"category":p.category}
+    if p.image: data["image"]=canonical(request,p.image) if p.image.startswith("/") else p.image
+    # Demo prices and inventory are not advertised as real commercial offers.
+    structured=json.dumps(data,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    return render(request,"commerce/product.html",{"product":p,"canonical_url":url,"indexable":True,"structured":structured})
 def basket(request):
     rows=[]
     for k,q in request.session.get("basket",{}).items():
