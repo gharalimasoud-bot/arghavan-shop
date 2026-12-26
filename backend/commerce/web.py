@@ -1,4 +1,6 @@
 import json
+from uuid import UUID,uuid4
+from .idempotency import claim
 from django.urls import reverse
 from django.conf import settings
 from .seo import canonical
@@ -25,11 +27,12 @@ def product_slug(request,slug):
     structured=json.dumps(data,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     return render(request,"commerce/product.html",{"product":p,"canonical_url":url,"indexable":True,"structured":structured})
 def basket(request):
+    request.session.setdefault("checkout_key",str(uuid4()))
     rows=[]
     for k,q in request.session.get("basket",{}).items():
         v=Variant.objects.filter(pk=k,product__active=True).select_related("product").first()
         if v: rows.append((v,q,v.price*q))
-    return render(request,"commerce/cart.html",{"rows":rows,"total":sum(r[2] for r in rows)})
+    return render(request,"commerce/cart.html",{"checkout_key":request.session["checkout_key"],"rows":rows,"total":sum(r[2] for r in rows)})
 @require_POST
 def add(request):
     v=get_object_or_404(Variant,pk=request.POST.get("variant"),product__active=True)
@@ -37,6 +40,7 @@ def add(request):
     k=str(v.pk)
     if b.get(k,0)<min(v.stock,100): b[k]=b.get(k,0)+1
     request.session["basket"]=b
+    request.session["checkout_key"]=str(uuid4())
     return redirect("/cart/")
 @require_POST
 def remove(request):
@@ -49,7 +53,15 @@ def remove(request):
 def submit(request):
     b=request.session.get("basket",{})
     if not b: return redirect("/cart/")
+    code=request.POST.get("code","").strip().upper()
+    try:
+        key=UUID(request.POST.get("checkout_key") or request.session.get("checkout_key") or str(uuid4()))
+    except ValueError:
+        return render(request,"commerce/result.html",{"message":"درخواست نامعتبر است."},status=400)
     with transaction.atomic():
+        token,conflict=claim(request.user,key,b,code)
+        if conflict: return render(request,"commerce/result.html",{"message":"سبد تغییر کرده است."},status=409)
+        if token.order_id: return redirect("demo-payment",pk=token.order_id)
         vs={str(v.pk):v for v in Variant.objects.select_for_update().filter(pk__in=b,product__active=True).order_by("pk")}
         if any(k not in vs or q<1 or q>vs[k].stock for k,q in b.items()):
             return render(request,"commerce/result.html",{"message":"موجودی کافی نیست."},status=409)
@@ -65,5 +77,8 @@ def submit(request):
             v.save(update_fields=["stock"])
         award_demo(o)
         order_notice(o)
+        token.order=o
+        token.save(update_fields=["order"])
     request.session["basket"]={}
+    request.session.pop("checkout_key",None)
     return redirect("demo-payment",pk=o.pk)
