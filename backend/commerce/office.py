@@ -1,4 +1,7 @@
 import json
+from datetime import timedelta
+from django.utils import timezone
+from django.db.models.functions import TruncDate
 from io import BytesIO
 from uuid import uuid4
 from PIL import Image,ImageOps
@@ -21,7 +24,12 @@ def dashboard(request):
     sales=orders.aggregate(v=Sum("total"))["v"] or 0
     cost=OrderLine.objects.filter(order__in=orders).aggregate(v=Sum(F("unit_cost")*F("quantity")))["v"] or 0
     expenses=Expense.objects.aggregate(v=Sum("amount"))["v"] or 0
-    return render(request,"commerce/office.html",{"sales":sales,"cost":cost,"expenses":expenses,"profit":sales-cost-expenses,"count":orders.count(),"stock":Variant.objects.aggregate(v=Sum("stock"))["v"] or 0,"orders":orders.order_by("-created")[:20],"low":Variant.objects.filter(stock__lte=3).select_related("product")[:30]})
+    today=timezone.localdate()
+    days=[today-timedelta(days=i) for i in range(13,-1,-1)]
+    daily={r["day"]:r["value"] for r in orders.filter(created__date__gte=days[0],created__date__lte=today).annotate(day=TruncDate("created")).values("day").annotate(value=Sum("total"))}
+    peak=max([1]+list(daily.values()))
+    chart=[{"day":d.strftime("%m/%d"),"value":daily.get(d,0),"height":daily.get(d,0)*100//peak} for d in days]
+    return render(request,"commerce/office.html",{"chart":chart,"sales":sales,"cost":cost,"expenses":expenses,"profit":sales-cost-expenses,"count":orders.count(),"stock":Variant.objects.aggregate(v=Sum("stock"))["v"] or 0,"orders":orders.order_by("-created")[:20],"low":Variant.objects.filter(stock__lte=3).select_related("product")[:30]})
 @staff_member_required
 @permission_required("commerce.add_product",raise_exception=True)
 @permission_required("commerce.add_variant",raise_exception=True)
