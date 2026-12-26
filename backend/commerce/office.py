@@ -1,4 +1,10 @@
 import json
+from io import BytesIO
+from uuid import uuid4
+from PIL import Image,ImageOps
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.db import transaction, IntegrityError
@@ -21,6 +27,9 @@ def dashboard(request):
 @permission_required("commerce.add_variant",raise_exception=True)
 def ai_import(request):
     message=""
+    preview=None
+    raw=""
+    saved_image=None
     if request.method=="POST":
         try:
             raw=request.POST.get("payload","")
@@ -28,8 +37,24 @@ def ai_import(request):
             d=json.loads(raw)
             rows=d["variants"]
             if not isinstance(rows,list) or not 1<=len(rows)<=100: raise ValueError("invalid variants")
+            if request.POST.get("action")=="preview":
+                preview=d
+                return render(request,"commerce/import.html",{"message":"پیش‌نمایش؛ هنوز ذخیره نشده است.","preview":preview,"raw":raw})
+            upload=request.FILES.get("image")
+            image_data=None
+            if upload:
+                if upload.size>5*1024*1024: raise ValueError("image too large")
+                with Image.open(upload) as im:
+                    if im.format not in ("JPEG","PNG","WEBP") or im.width*im.height>20000000: raise ValueError("invalid image")
+                    im=ImageOps.exif_transpose(im).convert("RGB")
+                    im.thumbnail((1600,1600))
+                    buf=BytesIO(); im.save(buf,format="JPEG",quality=85)
+                    image_data=buf.getvalue()
             with transaction.atomic():
                 p=Product(name=d["name"],slug=d["slug"],category=d["category"],description=d.get("description",""),active=False)
+                if image_data:
+                    saved_image=default_storage.save("products/"+uuid4().hex+".jpg",ContentFile(image_data))
+                    p.image=settings.MEDIA_URL+saved_image
                 p.full_clean()
                 p.save()
                 for r in rows:
@@ -39,6 +64,7 @@ def ai_import(request):
                     v.full_clean()
                     v.save()
             message="پیش‌نویس محصول ثبت شد؛ انتشار از پنل مدیریت."
-        except (ValueError,TypeError,KeyError,AttributeError,ValidationError,IntegrityError):
+        except (ValueError,TypeError,KeyError,AttributeError,ValidationError,IntegrityError,OSError,Image.DecompressionBombError):
+            if saved_image: default_storage.delete(saved_image)
             message="JSON نامعتبر یا SKU تکراری؛ هیچ محصولی ثبت نشد."
-    return render(request,"commerce/import.html",{"message":message})
+    return render(request,"commerce/import.html",{"message":message,"preview":preview,"raw":raw})
