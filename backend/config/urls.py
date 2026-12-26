@@ -6,7 +6,8 @@ from commerce.web import storefront, product, product_slug, basket, add, remove,
 from commerce.office import dashboard, ai_import
 from commerce.club import account, referral, crm
 from commerce.seo import robots,sitemap
-urlpatterns=[path('robots.txt',robots),path('sitemap.xml',sitemap),path('p/<str:slug>/',product_slug,name='product-slug'),path('club/',account),path('club/referral/',referral),path('office/crm/',crm),path('office/',dashboard),path('office/import/',ai_import),path("admin/",admin.site.urls),path("api/catalog/",catalog),path("api/checkout/",checkout),path("",storefront),path("product/<int:pk>/",product),path("cart/",basket),path("cart/add/",add),path("cart/remove/",remove),path("cart/submit/",submit),path("login/",auth_views.LoginView.as_view(template_name="commerce/login.html"),name="login")]
+from commerce.notices import inbox,mark_read,watch
+urlpatterns=[path('notices/',inbox),path('notices/read/',mark_read),path('notices/watch/',watch),path('robots.txt',robots),path('sitemap.xml',sitemap),path('p/<str:slug>/',product_slug,name='product-slug'),path('club/',account),path('club/referral/',referral),path('office/crm/',crm),path('office/',dashboard),path('office/import/',ai_import),path("admin/",admin.site.urls),path("api/catalog/",catalog),path("api/checkout/",checkout),path("",storefront),path("product/<int:pk>/",product),path("cart/",basket),path("cart/add/",add),path("cart/remove/",remove),path("cart/submit/",submit),path("login/",auth_views.LoginView.as_view(template_name="commerce/login.html"),name="login")]
 
 from django.conf import settings
 from django.conf.urls.static import static
