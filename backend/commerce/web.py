@@ -3,6 +3,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.db import transaction
+from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
 def storefront(request):
     return render(request,"commerce/shop.html",{"products":Product.objects.filter(active=True).prefetch_related("variants")})
@@ -39,10 +40,9 @@ def submit(request):
             return render(request,"commerce/result.html",{"message":"موجودی کافی نیست."},status=409)
         now=timezone.now()
         code=request.POST.get("code","").strip().upper()
-        percent=max([0]+[c.percent for c in Campaign.objects.filter(active=True,starts__lte=now,ends__gt=now) if c.code in ("",code) and 1<=c.percent<=90])
         subtotal=sum(vs[k].price*q for k,q in b.items())
-        discount=subtotal*percent//100
-        o=Order.objects.create(customer=request.user,subtotal=subtotal,discount=discount,total=subtotal-discount)
+        discount,campaign=best_discount(request.user,[(vs[k],q) for k,q in b.items()],code)
+        o=Order.objects.create(customer=request.user,campaign=campaign,subtotal=subtotal,discount=discount,total=subtotal-discount)
         for k,q in b.items():
             v=vs[k]
             OrderLine.objects.create(order=o,variant=v,quantity=q,unit_price=v.price,unit_cost=v.cost)
