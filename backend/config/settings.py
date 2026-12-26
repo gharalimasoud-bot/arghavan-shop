@@ -21,3 +21,7 @@ CSRF_COOKIE_SECURE=not DEBUG
 SECURE_SSL_REDIRECT=not DEBUG
 SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO","https")
 AUTH_PASSWORD_VALIDATORS=[{"NAME":"django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},{"NAME":"django.contrib.auth.password_validation.MinimumLengthValidator"},{"NAME":"django.contrib.auth.password_validation.CommonPasswordValidator"},{"NAME":"django.contrib.auth.password_validation.NumericPasswordValidator"}]
+
+MEDIA_ROOT=BASE_DIR/"media"
+MEDIA_URL="/media/"
+DATA_UPLOAD_MAX_MEMORY_SIZE=2*1024*1024
