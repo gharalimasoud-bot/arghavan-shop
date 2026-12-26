@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET,require_POST
 from django.db import transaction
 from django.utils import timezone
+from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
 @require_GET
 def catalog(request):
@@ -29,10 +30,9 @@ def checkout(request):
         if any(i not in variants or variants[i].stock<q for i,q in counts.items()):
             return JsonResponse({"error":"stock unavailable"},status=409)
         now=timezone.now()
-        percent=max([0]+[c.percent for c in Campaign.objects.filter(active=True,starts__lte=now,ends__gt=now) if c.code in ("",code) and 1<=c.percent<=90])
         subtotal=sum(variants[i].price*q for i,q in counts.items())
-        discount=subtotal*percent//100
-        order=Order.objects.create(customer=request.user,subtotal=subtotal,discount=discount,total=subtotal-discount)
+        discount,campaign=best_discount(request.user,[(variants[i],q) for i,q in counts.items()],code)
+        order=Order.objects.create(customer=request.user,campaign=campaign,subtotal=subtotal,discount=discount,total=subtotal-discount)
         for i,q in counts.items():
             v=variants[i]
             OrderLine.objects.create(order=order,variant=v,quantity=q,unit_price=v.price,unit_cost=v.cost)
