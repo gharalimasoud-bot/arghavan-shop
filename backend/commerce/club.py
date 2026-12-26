@@ -37,7 +37,7 @@ def award_demo(order):
 @staff_member_required
 @permission_required("commerce.view_order",raise_exception=True)
 def crm(request):
-    rows=Order.objects.filter(status="demo").values("customer__username").annotate(spend=Sum("total"),count=Count("id"),last=Max("created")).order_by("-spend")[:200]
+    rows=Order.objects.filter(status__in=["demo","processing","shipped","delivered"]).values("customer__username").annotate(spend=Sum("total"),count=Count("id"),last=Max("created")).order_by("-spend")[:200]
     rows=list(rows)
     for r in rows:
         r["segment"]="غیرفعال" if r["last"]<timezone.now()-timedelta(days=60) else "وفادار" if r["count"]>=3 else "جدید یا فعال"
