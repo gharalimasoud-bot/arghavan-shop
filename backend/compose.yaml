@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: arghavan
       POSTGRES_USER: arghavan
@@ -14,9 +15,12 @@ services:
       retries: 10
   web:
     build: .
+    restart: unless-stopped
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?required}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?required}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?required}
+      PUBLIC_INDEXING: '0'
       POSTGRES_HOST: db
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
     depends_on:
@@ -26,7 +30,20 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - static:/app/staticfiles
+      - media:/app/media
     command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+  worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?required}
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c 'while true; do python manage.py scan_notices; sleep 300; done'
 volumes:
+  media:
   pgdata:
   static:
