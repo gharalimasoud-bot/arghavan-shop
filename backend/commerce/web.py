@@ -9,12 +9,20 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import Min, Q
 from .notices import order_notice
 from .club import award_demo
 from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
 def storefront(request):
-    return render(request,"commerce/shop.html",{"products":Product.objects.filter(active=True).prefetch_related("variants"),"canonical_url":canonical(request,"/"),"indexable":True})
+    products=Product.objects.filter(active=True)
+    categories=list(products.order_by("category").values_list("category",flat=True).distinct())
+    q=request.GET.get("q","").strip()[:100]
+    category=request.GET.get("category","").strip()[:100]
+    if q: products=products.filter(Q(name__icontains=q)|Q(description__icontains=q))
+    if category: products=products.filter(category=category)
+    products=products.annotate(from_price=Min("variants__price",filter=Q(variants__stock__gt=0))).order_by("name","pk")
+    return render(request,"commerce/shop.html",{"products":products,"categories":categories,"q":q,"category":category,"canonical_url":canonical(request,"/"),"indexable":not(q or category)})
 def product(request,pk):
     p=get_object_or_404(Product,pk=pk,active=True)
     return redirect("product-slug",slug=p.slug,permanent=True)
