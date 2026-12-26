@@ -51,3 +51,15 @@ class Expense(models.Model):
     description=models.CharField(max_length=200)
     amount=models.PositiveBigIntegerField()
     created=models.DateTimeField(auto_now_add=True)
+
+class ClubProfile(models.Model):
+    user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="club")
+    referral_code=models.CharField(max_length=32,unique=True)
+    referred_by=models.ForeignKey(settings.AUTH_USER_MODEL,null=True,blank=True,on_delete=models.PROTECT,related_name="club_referrals")
+    created=models.DateTimeField(auto_now_add=True)
+class DemoCredit(models.Model):
+    user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    amount=models.BigIntegerField()
+    reason=models.CharField(max_length=200)
+    order=models.OneToOneField(Order,null=True,blank=True,on_delete=models.PROTECT)
+    created=models.DateTimeField(auto_now_add=True)
