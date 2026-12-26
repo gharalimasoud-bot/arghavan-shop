@@ -1,3 +1,4 @@
+from .audit import record
 import json
 from datetime import timedelta
 from django.utils import timezone
@@ -88,6 +89,7 @@ def ai_import(request):
                     v.product=p
                     v.full_clean()
                     v.save()
+                record(request.user,p,created=True,fields=["AI import"])
                 for i,name in enumerate(saved):
                     ProductPhoto.objects.create(product=p,image=settings.MEDIA_URL+name,position=i)
             message="پیش‌نویس محصول ثبت شد؛ انتشار از پنل مدیریت."
