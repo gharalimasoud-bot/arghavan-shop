@@ -1,1 +1,1 @@
-{% extends "commerce/base.html" %}{% block content %}<h1>CRM | مشتریان آزمایشی</h1>{% for r in rows %}<article>{{r.customer__username}} | {{r.count}} سفارش | {{r.spend}} تومان</article>{% empty %}<p>بدون سفارش</p>{% endfor %}{% endblock %}
+{% extends "commerce/office_base.html" %}{% block content %}<h1>CRM | مشتریان آزمایشی</h1>{% for r in rows %}<article>{{r.customer__username}} | {{r.count}} سفارش | {{r.spend}} تومان</article>{% empty %}<p>بدون سفارش</p>{% endfor %}{% endblock %}
