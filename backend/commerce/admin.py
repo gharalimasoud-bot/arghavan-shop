@@ -11,7 +11,7 @@ class ProductAdmin(admin.ModelAdmin):
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display=("id","customer","created","status","total")
-    readonly_fields=("customer","created","status","subtotal","discount","total")
+    readonly_fields=("customer","created","status","subtotal","discount","total","campaign")
     def has_add_permission(self,request): return False
     def has_delete_permission(self,request,obj=None): return False
 @admin.register(OrderLine)
@@ -19,4 +19,9 @@ class LineAdmin(admin.ModelAdmin):
     readonly_fields=("order","variant","quantity","unit_price","unit_cost")
     def has_add_permission(self,request): return False
     def has_delete_permission(self,request,obj=None): return False
-admin.site.register([Variant,Campaign,Expense])
+@admin.register(Campaign)
+class CampaignAdmin(admin.ModelAdmin):
+    list_display=("code","percent","fixed","category","starts","ends","active","usage_limit")
+    list_filter=("active","category","first_order","once_per_customer")
+    search_fields=("code",)
+admin.site.register([Variant,Expense])
