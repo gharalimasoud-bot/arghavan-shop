@@ -7,7 +7,7 @@ ALLOWED_HOSTS=os.getenv("DJANGO_ALLOWED_HOSTS","localhost,127.0.0.1").split(",")
 INSTALLED_APPS=["django.contrib.admin","django.contrib.auth","django.contrib.contenttypes","django.contrib.sessions","django.contrib.messages","django.contrib.staticfiles","commerce"]
 MIDDLEWARE=["django.middleware.security.SecurityMiddleware","django.contrib.sessions.middleware.SessionMiddleware","django.middleware.common.CommonMiddleware","django.middleware.csrf.CsrfViewMiddleware","django.contrib.auth.middleware.AuthenticationMiddleware","django.contrib.messages.middleware.MessageMiddleware","django.middleware.clickjacking.XFrameOptionsMiddleware"]
 ROOT_URLCONF="config.urls"
-TEMPLATES=[{"BACKEND":"django.template.backends.django.DjangoTemplates","APP_DIRS":True,"OPTIONS":{"context_processors":["django.template.context_processors.request","django.contrib.auth.context_processors.auth","django.contrib.messages.context_processors.messages"]}}]
+TEMPLATES=[{"BACKEND":"django.template.backends.django.DjangoTemplates","APP_DIRS":True,"OPTIONS":{"context_processors":["django.template.context_processors.request","django.contrib.auth.context_processors.auth","django.contrib.messages.context_processors.messages","commerce.seo.seo_context"]}}]
 WSGI_APPLICATION="config.wsgi.application"
 DATABASES={"default":{"ENGINE":"django.db.backends.postgresql","NAME":os.getenv("POSTGRES_DB","arghavan"),"USER":os.getenv("POSTGRES_USER","arghavan"),"PASSWORD":os.getenv("POSTGRES_PASSWORD",""),"HOST":os.getenv("POSTGRES_HOST","db"),"PORT":"5432"}} if os.getenv("POSTGRES_HOST") else {"default":{"ENGINE":"django.db.backends.sqlite3","NAME":BASE_DIR/"dev.sqlite3"}}
 LANGUAGE_CODE="fa"
@@ -25,3 +25,6 @@ AUTH_PASSWORD_VALIDATORS=[{"NAME":"django.contrib.auth.password_validation.UserA
 MEDIA_ROOT=BASE_DIR/"media"
 MEDIA_URL="/media/"
 DATA_UPLOAD_MAX_MEMORY_SIZE=2*1024*1024
+
+PUBLIC_ORIGIN=os.getenv("PUBLIC_ORIGIN","")
+PUBLIC_INDEXING=os.getenv("PUBLIC_INDEXING")=="1"
