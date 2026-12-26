@@ -21,7 +21,7 @@ def payment(request,pk):
     form=DeliveryForm(request.POST if request.method=="POST" else None)
     if request.method=="POST" and form.is_valid() and not receipt:
         with transaction.atomic():
-            o=Order.objects.select_for_update().get(pk=o.pk,customer=request.user,status="demo")
+            o=get_object_or_404(Order.objects.select_for_update(),pk=o.pk,customer=request.user,status="demo")
             receipt=DemoPayment.objects.filter(order=o).first()
             if not receipt:
                 fee=shipping_fee(o.total)
