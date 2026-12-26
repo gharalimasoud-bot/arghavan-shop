@@ -10,13 +10,14 @@ server {
     server_name shop.example.com;
     ssl_certificate /etc/letsencrypt/live/shop.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/shop.example.com/privkey.pem;
-    client_max_body_size 6m;
+    client_max_body_size 22m;
+    limit_req_status 429;
     location /static/ { alias /srv/arghavan/static/; }
     location /media/ {
         alias /srv/arghavan/media/;
         add_header X-Content-Type-Options nosniff always;
     }
-    location = /login/ {
+    location ~ ^/(login/|admin/login/)$ {
         limit_req zone=shop_login burst=5 nodelay;
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
