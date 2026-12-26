@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.db import transaction
+from .notices import order_notice
 from .club import award_demo
 from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
@@ -63,5 +64,6 @@ def submit(request):
             v.stock-=q
             v.save(update_fields=["stock"])
         award_demo(o)
+        order_notice(o)
     request.session["basket"]={}
     return render(request,"commerce/result.html",{"message":f"سفارش آزمایشی {o.pk} ثبت شد."})
