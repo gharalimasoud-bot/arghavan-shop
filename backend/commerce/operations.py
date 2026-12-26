@@ -9,7 +9,7 @@ CONFIG={
  "products":(Product,["name","slug","category","description","seo_title","seo_description","size_guide","material","care","instagram_caption","active"],["name","category","active"],["name","category"],"محصولات"),
  "inventory":(Variant,["product","sku","color","size","price","cost","stock"],["sku","product","color","size","price","stock"],["sku","product__name"],"انبار"),
  "orders":(Order,[],["id","created","status","total"],[],"سفارش‌ها"),
- "campaigns":(Campaign,["code","percent","fixed","category","product","minimum","usage_limit","once_per_customer","first_order","starts","ends","active"],["code","percent","fixed","starts","ends","active"],["code","category"],"کمپین‌ها"),
+ "campaigns":(Campaign,["label","owner","minimum_units","second_item","code","percent","fixed","category","product","minimum","usage_limit","once_per_customer","first_order","starts","ends","active"],["label","code","percent","fixed","starts","ends","active"],["label","code","category"],"کمپین‌ها"),
  "expenses":(Expense,["description","amount"],["description","amount","created"],["description"],"هزینه‌ها"),
  "shipments":(DemoShipment,["tracking"],["order","city","fee","tracking"],["tracking","city"],"ارسال آزمایشی"),
 }
