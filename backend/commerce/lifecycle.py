@@ -1,3 +1,4 @@
+from .audit import record
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required,login_required
 from django.db import transaction
@@ -22,6 +23,7 @@ def manage_order(request,pk):
                 DemoCredit.objects.filter(order=o).update(amount=0,reason="اعتبار لغو یا مرجوعی آزمایشی")
             o.status=target
             o.save(update_fields=["status"])
+            record(request.user,o,fields=["status:"+target])
             Notice.objects.get_or_create(key=f"order:{o.pk}:{target}",defaults={"user":o.customer,"title":"وضعیت سفارش","body":f"سفارش {o.pk}: {target}"})
         return redirect("office-order",pk=pk)
     o=get_object_or_404(Order,pk=pk)
