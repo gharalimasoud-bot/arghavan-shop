@@ -7,6 +7,12 @@ class Product(models.Model):
     category=models.CharField(max_length=100)
     description=models.TextField(blank=True)
     image=models.CharField(max_length=500,blank=True)
+    seo_title=models.CharField(max_length=180,blank=True,default="")
+    seo_description=models.CharField(max_length=320,blank=True,default="")
+    size_guide=models.CharField(max_length=4000,blank=True,default="")
+    material=models.CharField(max_length=1000,blank=True,default="")
+    care=models.CharField(max_length=1000,blank=True,default="")
+    instagram_caption=models.CharField(max_length=4000,blank=True,default="")
     active=models.BooleanField(default=True)
     def __str__(self): return self.name
 class Variant(models.Model):
@@ -102,3 +108,10 @@ class CheckoutRequest(models.Model):
     order=models.OneToOneField(Order,null=True,on_delete=models.PROTECT)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["customer","key"],name="unique_checkout_request")]
+
+class ProductPhoto(models.Model):
+    product=models.ForeignKey(Product,on_delete=models.CASCADE,related_name="photos")
+    image=models.CharField(max_length=500)
+    position=models.PositiveSmallIntegerField(default=0)
+    class Meta:
+        ordering=["position","pk"]
