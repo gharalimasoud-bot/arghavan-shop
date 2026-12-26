@@ -20,7 +20,7 @@ from .models import Product,Variant,Order,OrderLine,Expense,Campaign
 @permission_required("commerce.view_expense",raise_exception=True)
 @permission_required("commerce.view_variant",raise_exception=True)
 def dashboard(request):
-    orders=Order.objects.filter(status="demo")
+    orders=Order.objects.filter(status__in=["demo","processing","shipped","delivered"])
     sales=orders.aggregate(v=Sum("total"))["v"] or 0
     cost=OrderLine.objects.filter(order__in=orders).aggregate(v=Sum(F("unit_cost")*F("quantity")))["v"] or 0
     expenses=Expense.objects.aggregate(v=Sum("amount"))["v"] or 0
