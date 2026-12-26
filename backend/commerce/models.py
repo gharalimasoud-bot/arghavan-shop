@@ -1,0 +1,45 @@
+from django.db import models
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+class Product(models.Model):
+    name=models.CharField(max_length=180)
+    slug=models.SlugField(unique=True,allow_unicode=True)
+    category=models.CharField(max_length=100)
+    description=models.TextField(blank=True)
+    image=models.CharField(max_length=500,blank=True)
+    active=models.BooleanField(default=True)
+    def __str__(self): return self.name
+class Variant(models.Model):
+    product=models.ForeignKey(Product,on_delete=models.PROTECT,related_name="variants")
+    sku=models.CharField(max_length=80,unique=True)
+    color=models.CharField(max_length=60)
+    size=models.CharField(max_length=30)
+    price=models.PositiveBigIntegerField()
+    cost=models.PositiveBigIntegerField()
+    stock=models.PositiveIntegerField(default=0)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["product","color","size"],name="unique_product_variant")]
+    def __str__(self): return self.sku
+class Campaign(models.Model):
+    code=models.CharField(max_length=50,unique=True,blank=True)
+    percent=models.PositiveSmallIntegerField(validators=[MinValueValidator(1),MaxValueValidator(90)])
+    starts=models.DateTimeField()
+    ends=models.DateTimeField()
+    active=models.BooleanField(default=True)
+class Order(models.Model):
+    customer=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    created=models.DateTimeField(auto_now_add=True)
+    status=models.CharField(max_length=20,default="demo")
+    subtotal=models.PositiveBigIntegerField()
+    discount=models.PositiveBigIntegerField()
+    total=models.PositiveBigIntegerField()
+class OrderLine(models.Model):
+    order=models.ForeignKey(Order,on_delete=models.PROTECT,related_name="lines")
+    variant=models.ForeignKey(Variant,on_delete=models.PROTECT)
+    quantity=models.PositiveIntegerField()
+    unit_price=models.PositiveBigIntegerField()
+    unit_cost=models.PositiveBigIntegerField()
+class Expense(models.Model):
+    description=models.CharField(max_length=200)
+    amount=models.PositiveBigIntegerField()
+    created=models.DateTimeField(auto_now_add=True)
