@@ -25,3 +25,17 @@ class CampaignAdmin(admin.ModelAdmin):
     list_filter=("active","category","first_order","once_per_customer")
     search_fields=("code",)
 admin.site.register([Variant,Expense])
+
+from .models import DemoPayment,DemoShipment
+@admin.register(DemoPayment)
+class DemoPaymentAdmin(admin.ModelAdmin):
+    list_display=("order","reference","amount","created")
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False
+@admin.register(DemoShipment)
+class DemoShipmentAdmin(admin.ModelAdmin):
+    list_display=("order","city","fee","tracking")
+    readonly_fields=("order","recipient","phone","province","city","address","postal_code","fee")
+    def has_add_permission(self,request): return False
+    def has_delete_permission(self,request,obj=None): return False
