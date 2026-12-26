@@ -94,3 +94,11 @@ class DemoPayment(models.Model):
     reference=models.UUIDField(unique=True,editable=False)
     amount=models.PositiveBigIntegerField()
     created=models.DateTimeField(auto_now_add=True)
+
+class CheckoutRequest(models.Model):
+    customer=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    key=models.UUIDField()
+    fingerprint=models.CharField(max_length=64)
+    order=models.OneToOneField(Order,null=True,on_delete=models.PROTECT)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["customer","key"],name="unique_checkout_request")]
