@@ -1,21 +1,13 @@
 # Arghavan Sport / Arghavan OS
 
-Version 0.1.0 — Foundation. Persian RTL activewear storefront.
+Employer preview: https://gharalimasoud-bot.github.io/arghavan-shop/presentation.html
+Storefront: https://gharalimasoud-bot.github.io/arghavan-shop/
+Admin demo: https://gharalimasoud-bot.github.io/arghavan-shop/admin.html
 
-## Current
-Static responsive catalog, sample products, size selection and in-memory cart. No real checkout.
+The public GitHub Pages demo uses browser-local sample data. It is not connected to the Django backend, has no secure admin authentication and cannot accept real payments. Do not enter real personal data.
 
-## Roadmap
-1. Storefront and product media, search and filters.
-2. Admin catalog, variant inventory, orders and simulated checkout.
-3. Scheduled campaigns, coupons and discount rules.
-4. Accounting, CRM and loyalty.
-5. AI Studio JSON validation, SEO and content management.
-6. Authentication, persistent database and security testing before production.
+Backend: Django 5.2, PostgreSQL, demo checkout, inventory, campaigns, loyalty, internal notices, AI import, SEO, simulated payment and shipping. See backend/deploy/README.md for deployment preparation.
 
-## Free demo deployment
-GitHub Settings > Pages > Deploy from a branch > main > / (root). Expected URL: https://gharalimasoud-bot.github.io/arghavan-shop/ . Verify publication before sharing.
-
-Public repository: no secrets or real customer information. Sample prices and schematic product illustrations are not merchant-approved. No paid services or actual payments.
+Release gates: verify latest CI, browser flows, backup restoration, secure deployment, real gateway verification, shipping policies, approved product media and prices, and production security review. No production release approved.
 
 Palette: #583047, #804861, #F7F2ED, #D8C2C9, #242124.
