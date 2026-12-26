@@ -121,3 +121,10 @@ class ProductPhoto(models.Model):
     position=models.PositiveSmallIntegerField(default=0)
     class Meta:
         ordering=["position","pk"]
+
+class CartReminder(models.Model):
+    user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    key=models.UUIDField()
+    updated=models.DateTimeField(auto_now=True)
+    pending=models.BooleanField(default=True)
+    enabled=models.BooleanField(default=False)
