@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET,require_POST
 from django.db import transaction
 from django.utils import timezone
+from .notices import order_notice
 from .club import award_demo
 from .growth import best_discount
 from .models import Product,Variant,Campaign,Order,OrderLine
@@ -40,4 +41,5 @@ def checkout(request):
             v.stock-=q
             v.save(update_fields=["stock"])
         award_demo(order)
+        order_notice(order)
     return JsonResponse({"id":order.pk,"total":order.total,"status":"demo"},status=201)
