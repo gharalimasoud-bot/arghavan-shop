@@ -8,7 +8,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: arghavan
+          POSTGRES_USER: arghavan
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd 'pg_isready -U arghavan' --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PASSWORD: ci-only
       DJANGO_DEBUG: '1'
       DJANGO_SECRET_KEY: 'ci-only-not-production'
     steps:
@@ -20,5 +32,6 @@ jobs:
       - working-directory: backend
         run: |
           python manage.py check
-          python manage.py makemigrations commerce
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
           python manage.py test
